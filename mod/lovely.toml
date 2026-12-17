@@ -1,0 +1,29 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+# Nap bot.lua thanh module "balatro_bot"
+[[patches]]
+[patches.module]
+source = "bot.lua"
+before = "main.lua"
+name = "balatro_bot"
+
+# Goi bot moi frame, boc trong pcall de loi cua bot khong lam sap game
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = "function love.update( dt )"
+position = "after"
+match_indent = false
+payload = '''
+    if BALATRO_BOT == nil then
+        local ok, mod = pcall(require, "balatro_bot")
+        if ok then BALATRO_BOT = mod else BALATRO_BOT = false; print("[BalatroBot] load error: " .. tostring(mod)) end
+    end
+    if BALATRO_BOT then
+        local ok, err = pcall(BALATRO_BOT.update, dt)
+        if not ok then print("[BalatroBot] update error: " .. tostring(err)) end
+    end
+'''
